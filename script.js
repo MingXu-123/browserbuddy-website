@@ -13,7 +13,14 @@ const paddleConfig=window.BROWSERBUDDY_PADDLE||{};
 let paddleReady=false;
 if(paddleConfig.checkoutEnabled&&paddleConfig.clientToken&&paddleConfig.priceId&&window.Paddle){
   try{
-    window.Paddle.Initialize({token:paddleConfig.clientToken});
+    window.Paddle.Initialize({
+      token:paddleConfig.clientToken,
+      eventCallback:function(event){
+        if(event&&event.name==="checkout.completed"&&event.data&&event.data.transaction_id){
+          window.location.assign("/success.html?transaction_id="+encodeURIComponent(event.data.transaction_id));
+        }
+      }
+    });
     paddleReady=true;
   }catch(error){
     console.error("Paddle initialization failed",error);
