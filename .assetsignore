@@ -1,0 +1,4 @@
+# Do not expose repository and deployment documentation as public website assets.
+README.md
+*.md
+wrangler.jsonc
