@@ -52,13 +52,15 @@ async function handleWebhook(request, env) {
     return json({ error: "Invalid JSON payload" }, 400);
   }
 
-  // Revoke access for approved refunds and chargeback-related adjustments.
+  if (!env.DOWNLOADS) return json({ error: "Fulfillment storage is not configured" }, 500);
+
+  // Revoke access for approved full refunds and chargeback-related adjustments.
   if (event.event_type === "adjustment.created" || event.event_type === "adjustment.updated") {
     const adjustment = event.data || {};
     const shouldRevoke =
       adjustment.action === "chargeback" ||
       adjustment.action === "chargeback_warning" ||
-      (adjustment.action === "refund" && adjustment.status === "approved");
+      (adjustment.action === "refund" && adjustment.status === "approved" && adjustment.type === "full");
     if (shouldRevoke && adjustment.transaction_id) {
       const orderKey = "orders/" + adjustment.transaction_id + ".json";
       const orderObject = await env.DOWNLOADS.get(orderKey);
@@ -81,8 +83,6 @@ async function handleWebhook(request, env) {
   if (transaction.status !== "completed" || !transaction.id || !hasExpectedPrice) {
     return json({ received: true, ignored: true });
   }
-
-  if (!env.DOWNLOADS) return json({ error: "Fulfillment storage is not configured" }, 500);
 
   const orderKey = "orders/" + transaction.id + ".json";
   let orderObject = await env.DOWNLOADS.get(orderKey);
