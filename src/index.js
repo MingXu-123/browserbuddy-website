@@ -101,7 +101,7 @@ async function handleWebhook(request, env) {
       httpMetadata: { contentType: "application/json" }
     });
     await env.DOWNLOADS.put("tokens/" + token + ".json", JSON.stringify({
-      objectKey: env.DMG_OBJECT_KEY || "BrowserBuddy-2.3.1.dmg",
+      objectKey: env.DMG_OBJECT_KEY || "BrowserBuddy-2.4.1.dmg",
       expiresAt: order.expiresAt
     }), {
       httpMetadata: { contentType: "application/json" }
@@ -116,7 +116,7 @@ async function handleDownloadLink(url, env) {
   if (!/^txn_[a-zA-Z0-9]+$/.test(transactionId)) return json({ error: "Invalid transaction ID" }, 400);
   const object = await env.DOWNLOADS.get("orders/" + transactionId + ".json");
   if (!object) return json({ status: "pending" }, 202);
-  const installer = await env.DOWNLOADS.head(env.DMG_OBJECT_KEY || "BrowserBuddy-2.3.1.dmg");
+  const installer = await env.DOWNLOADS.head(env.DMG_OBJECT_KEY || "BrowserBuddy-2.4.1.dmg");
   if (!installer) return json({ status: "installer_missing" }, 503);
   const order = await object.json();
   if (!order.token || order.expiresAt < Date.now()) return json({ error: "Download link expired" }, 410);
@@ -135,7 +135,7 @@ async function handleDownload(url, env) {
 
   const headers = new Headers();
   headers.set("content-type", "application/x-apple-diskimage");
-  headers.set("content-disposition", 'attachment; filename="BrowserBuddy-2.3.1.dmg"');
+  headers.set("content-disposition", 'attachment; filename="BrowserBuddy-2.4.1.dmg"');
   headers.set("cache-control", "private, no-store");
   if (file.size) headers.set("content-length", String(file.size));
   return new Response(file.body, { headers });
@@ -150,7 +150,7 @@ export default {
         ok: true,
         webhook_secret_configured: Boolean(env.PADDLE_NOTIFICATION_SECRET),
         fulfillment_bucket_configured: Boolean(env.DOWNLOADS),
-        installer_uploaded: env.DOWNLOADS ? Boolean(await env.DOWNLOADS.head(env.DMG_OBJECT_KEY || "BrowserBuddy-2.3.1.dmg")) : false,
+        installer_uploaded: env.DOWNLOADS ? Boolean(await env.DOWNLOADS.head(env.DMG_OBJECT_KEY || "BrowserBuddy-2.4.1.dmg")) : false,
         price_configured: Boolean(env.PADDLE_PRICE_ID)
       });
     }
