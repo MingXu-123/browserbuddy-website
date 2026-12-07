@@ -36,7 +36,8 @@ document.querySelectorAll(".download-trigger,#mainDownloadButton").forEach(a=>{
         settings:{
           displayMode:"overlay",
           theme:"dark",
-          locale:lang==="zh"?"zh":"en"
+          locale:lang==="zh"?"zh":"en",
+          successUrl:window.location.origin+"/success.html?transaction_id={transaction_id}"
         }
       });
     }catch(error){
