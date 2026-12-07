@@ -5,7 +5,7 @@ This branch adds a signed Paddle webhook handler and a private R2-backed, time-l
 ## Cloudflare setup
 
 1. In Cloudflare, create an R2 bucket named `browserbuddy-fulfillment` (private; do not enable public access).
-2. Upload the final, tested macOS installer to the bucket root with this exact object key: `BrowserBuddy-2.3.1.dmg`.
+2. Upload the final, tested macOS installer to the bucket root with this exact object key: `BrowserBuddy-2.4.1.dmg`.
 3. In the `browserbuddy-website` Worker, add this secret:
    - `PADDLE_NOTIFICATION_SECRET`: the endpoint secret key from Paddle > Developer tools > Notifications.
 4. The Wrangler config binds the R2 bucket as `DOWNLOADS`. After the branch is merged and deployed, check:
