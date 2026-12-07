@@ -24,7 +24,7 @@
   <script>
     (async function () {
       const params = new URLSearchParams(location.search);
-      const transactionId = params.get("transaction_id");
+      const transactionId = params.get("transaction_id") || params.get("_ptxn");
       const title = document.getElementById("title");
       const message = document.getElementById("message");
       const action = document.getElementById("action");
