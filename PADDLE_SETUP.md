@@ -15,7 +15,7 @@ This branch adds a signed Paddle webhook handler and a private R2-backed, time-l
 
 1. In Paddle > Developer tools > Notifications, create a destination:
    - URL: `https://browserbuddy-website.mingxu1203.workers.dev/api/paddle/webhook`
-   - Event: `transaction.completed`
+   - Events: `transaction.completed`, `adjustment.created`, `adjustment.updated`
 2. Copy that destination's endpoint secret key into the Cloudflare Worker secret `PADDLE_NOTIFICATION_SECRET`. Never put it in GitHub or browser-side JavaScript.
 3. Use Paddle's webhook simulator to send a `transaction.completed` event and confirm the endpoint returns 2xx. The handler verifies `Paddle-Signature`, checks the configured price ID, and only then creates a download grant.
 
@@ -31,6 +31,7 @@ This branch adds a signed Paddle webhook handler and a private R2-backed, time-l
 ## Fulfillment behavior
 
 - Only `transaction.completed` events with the configured BrowserBuddy price ID are fulfilled.
+- Approved refunds and chargeback-related adjustments revoke the corresponding download grant.
 - The webhook signature is checked against the raw request body before processing.
 - The transaction-to-token mapping is idempotent, and each download token expires after 30 days.
 - The R2 bucket remains private; the Worker streams the DMG only after validating a token.
