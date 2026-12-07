@@ -1,10 +1,23 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "browserbuddy-website",
+  "main": "src/index.js",
   "compatibility_date": "2026-12-07",
   "workers_dev": true,
   "assets": {
     "directory": "./",
-    "html_handling": "auto-trailing-slash"
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/api/*"]
+  },
+  "r2_buckets": [
+    {
+      "binding": "DOWNLOADS",
+      "bucket_name": "browserbuddy-fulfillment"
+    }
+  ],
+  "vars": {
+    "PADDLE_PRICE_ID": "pri_01m97r57z7yb7tt0dwdyeqtqsa",
+    "DMG_OBJECT_KEY": "BrowserBuddy-2.3.1.dmg"
   }
 }
