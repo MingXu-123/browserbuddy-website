@@ -42,6 +42,8 @@ Until the real DMG URL is configured, download buttons explain that the installe
 - `script.js` — language toggle, navigation, and download behavior
 - `site-config.js` — installer URL configuration
 - `guide.html` / `guide-en.html` — Chinese and English product guides
+- `terms.html`, `privacy.html`, `refund.html` — Paddle review and customer-facing policies
+- Public support contact: `browserbuddysupport@gmail.com`
 - `assets/` — favicon
 
 ## Before public launch
