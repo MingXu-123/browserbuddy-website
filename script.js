@@ -16,6 +16,12 @@ if(paddleConfig.checkoutEnabled&&paddleConfig.clientToken&&paddleConfig.priceId&
     window.Paddle.Initialize({
       token:paddleConfig.clientToken,
       eventCallback:function(event){
+        if(event&&event.name==="checkout.error"){
+          console.error("[BrowserBuddy Paddle checkout.error]",event);
+        }
+        if(event&&event.name==="checkout.warning"){
+          console.warn("[BrowserBuddy Paddle checkout.warning]",event);
+        }
         if(event&&event.name==="checkout.completed"&&event.data&&event.data.transaction_id){
           window.location.assign("/success.html?transaction_id="+encodeURIComponent(event.data.transaction_id));
         }
