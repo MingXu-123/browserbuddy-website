@@ -52,6 +52,25 @@ async function handleWebhook(request, env) {
     return json({ error: "Invalid JSON payload" }, 400);
   }
 
+  // Revoke access for approved refunds and chargeback-related adjustments.
+  if (event.event_type === "adjustment.created" || event.event_type === "adjustment.updated") {
+    const adjustment = event.data || {};
+    const shouldRevoke =
+      adjustment.action === "chargeback" ||
+      adjustment.action === "chargeback_warning" ||
+      (adjustment.action === "refund" && adjustment.status === "approved");
+    if (shouldRevoke && adjustment.transaction_id) {
+      const orderKey = "orders/" + adjustment.transaction_id + ".json";
+      const orderObject = await env.DOWNLOADS.get(orderKey);
+      if (orderObject) {
+        const order = await orderObject.json();
+        if (order.token) await env.DOWNLOADS.delete("tokens/" + order.token + ".json");
+        await env.DOWNLOADS.delete(orderKey);
+      }
+    }
+    return json({ received: true, revoked: shouldRevoke });
+  }
+
   // A one-time software purchase only needs transaction.completed.
   if (event.event_type !== "transaction.completed") return json({ received: true, ignored: true });
 
@@ -97,6 +116,8 @@ async function handleDownloadLink(url, env) {
   if (!/^txn_[a-zA-Z0-9]+$/.test(transactionId)) return json({ error: "Invalid transaction ID" }, 400);
   const object = await env.DOWNLOADS.get("orders/" + transactionId + ".json");
   if (!object) return json({ status: "pending" }, 202);
+  const installer = await env.DOWNLOADS.head(env.DMG_OBJECT_KEY || "BrowserBuddy-2.3.1.dmg");
+  if (!installer) return json({ status: "installer_missing" }, 503);
   const order = await object.json();
   if (!order.token || order.expiresAt < Date.now()) return json({ error: "Download link expired" }, 410);
   return json({ status: "ready", download_url: "/api/download?token=" + encodeURIComponent(order.token) });
@@ -129,6 +150,7 @@ export default {
         ok: true,
         webhook_secret_configured: Boolean(env.PADDLE_NOTIFICATION_SECRET),
         fulfillment_bucket_configured: Boolean(env.DOWNLOADS),
+        installer_uploaded: env.DOWNLOADS ? Boolean(await env.DOWNLOADS.head(env.DMG_OBJECT_KEY || "BrowserBuddy-2.3.1.dmg")) : false,
         price_configured: Boolean(env.PADDLE_PRICE_ID)
       });
     }
