@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>BrowserBuddy 下载</title>
+  <style>
+    :root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;background:#090b10;color:#f5f7fb}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
+    main{width:min(100%,560px);padding:40px;border:1px solid #252b38;border-radius:22px;background:#11151e;text-align:center}
+    h1{font-size:clamp(26px,5vw,36px);margin:0 0 14px}p{color:#aab3c3;line-height:1.7}
+    a{display:inline-block;margin-top:18px;padding:13px 22px;border-radius:999px;background:#f3f5f8;color:#11151e;text-decoration:none;font-weight:700}
+    .muted{font-size:13px;margin-top:24px}
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="title">正在确认付款</h1>
+    <p id="message">我们正在向支付宝确认订单状态，请稍候。</p>
+    <div id="action"></div>
+    <p class="muted">如需帮助，请联系 browserbuddysupport@gmail.com。</p>
+  </main>
+  <script src="site-config.js"></script>
+  <script>
+    (async function () {
+      const config = window.BROWSERBUDDY_ALIPAY || {};
+      const apiBaseUrl = String(config.apiBaseUrl || "").replace(/\\/+$/, "");
+      const params = new URLSearchParams(location.search);
+      const orderNo = params.get("out_trade_no") || "";
+      const token = params.get("token") || "";
+      const title = document.getElementById("title");
+      const message = document.getElementById("message");
+      const action = document.getElementById("action");
+
+      if (!apiBaseUrl || !/^BB\\d{13}[A-F0-9]{10}$/.test(orderNo) || !/^[a-f0-9]{64}$/i.test(token)) {
+        title.textContent = "订单信息不完整";
+        message.textContent = "请从支付宝付款完成后的返回页面进入，或联系客户支持。";
+        return;
+      }
+
+      for (let attempt = 0; attempt < 30; attempt++) {
+        try {
+          const endpoint = apiBaseUrl + "/alipay/status?out_trade_no=" +
+            encodeURIComponent(orderNo) + "&token=" + encodeURIComponent(token);
+          const response = await fetch(endpoint, { cache: "no-store" });
+          const result = await response.json();
+
+          if (response.ok && result.status === "PAID" && result.download_url) {
+            title.textContent = "付款成功，下载已就绪";
+            message.textContent = "感谢购买 BrowserBuddy。点击下方按钮下载 macOS 安装包。";
+            const link = document.createElement("a");
+            link.href = result.download_url;
+            link.textContent = "下载 BrowserBuddy for Mac";
+            action.appendChild(link);
+            return;
+          }
+          if (response.status === 403) {
+            throw new Error("站点来源未获 API 授权，请稍后重试或联系支持。");
+          }
+        } catch (error) {
+          if (error && error.message && error.message.includes("站点来源")) {
+            title.textContent = "暂时无法查询订单";
+            message.textContent = error.message;
+            return;
+          }
+        }
+        await new Promise(resolve => setTimeout(resolve, 2000));
+      }
+
+      title.textContent = "付款确认中";
+      message.textContent = "支付宝可能已完成付款，但订单确认还需要一些时间。请稍后刷新本页；如仍未显示下载按钮，请联系客户支持并提供订单信息。";
+    })();
+  </script>
+</body>
+</html>
