@@ -284,6 +284,30 @@ async function handleDownload(query) {
   return { statusCode: 302, headers: { location: downloadUrl, "cache-control": "no-store" }, body: "" };
 }
 
+async function handleDatabaseHealth() {
+  try {
+    // Read-only connectivity check: do not expose order contents.
+    const result = await db.collection(ORDERS).limit(1).get();
+    const rows = result && Array.isArray(result.data) ? result.data : [];
+    return json(200, {
+      ok: true,
+      database_connected: true,
+      collection: ORDERS,
+      query_succeeded: true,
+      sample_count: rows.length
+    });
+  } catch (error) {
+    console.error("[browserbuddy-db-health]", error && error.stack ? error.stack : error);
+    return json(503, {
+      ok: false,
+      database_connected: false,
+      collection: ORDERS,
+      query_succeeded: false,
+      error: "Database query failed; inspect Cloud Function logs."
+    });
+  }
+}
+
 exports.main = async function (event) {
   try {
     const method = String(event.httpMethod || event.requestContext?.http?.method || "GET").toUpperCase();
@@ -297,6 +321,9 @@ exports.main = async function (event) {
       return cors["access-control-allow-origin"]
         ? { statusCode: 204, headers: cors, body: "" }
         : json(403, { error: "Origin not allowed" });
+    }
+    if (path === "/db-health" || path === "/api/alipay/db-health") {
+      return await handleDatabaseHealth();
     }
     if (path === "/health" || path === "/api/alipay/health") {
       return json(200, {
