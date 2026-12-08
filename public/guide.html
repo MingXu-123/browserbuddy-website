@@ -1,6 +1,22 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BrowserBuddy 使用指南</title><link rel="stylesheet" href="styles.css"><style>
 .guide-wrap{width:min(900px,calc(100% - 40px));margin:70px auto 100px}.guide-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:38px}.guide-top a{color:#b7f3d7}.guide-wrap h1{font-size:clamp(38px,6vw,58px);letter-spacing:-2px;margin:12px 0}.guide-lead{color:#aab5c1;line-height:1.9;max-width:720px}.guide-meta{color:#82909f;font-size:12px;margin:18px 0 40px}.guide-toc,.guide-card{background:#141923;border:1px solid #ffffff16;border-radius:13px;padding:24px;margin:18px 0}.guide-toc h2,.guide-card h2{font-size:22px;margin:0 0 15px}.guide-toc ol{columns:2;padding-left:22px;line-height:2.1;color:#b7f3d7}.guide-card p,.guide-card li{color:#aab5c1;line-height:1.85;font-size:14px}.guide-card h3{margin:22px 0 8px}.guide-card ul,.guide-card ol{padding-left:22px}.guide-callout{border-left:3px solid #b7f3d7;padding:12px 16px;background:#b7f3d710;color:#cbd6df;border-radius:0 8px 8px 0;line-height:1.8}.provider-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.provider{border:1px solid #ffffff16;border-radius:9px;padding:15px}.provider b{display:block;color:#e8f0f4;margin-bottom:5px}.provider span{font-size:12px;color:#9ba8b6;line-height:1.6}.guide-table{width:100%;border-collapse:collapse;font-size:13px}.guide-table td,.guide-table th{padding:10px;border-bottom:1px solid #ffffff16;text-align:left;color:#b7c1cd}.guide-table th{color:#eaf4f0}.guide-footer{display:flex;gap:15px;flex-wrap:wrap;margin-top:35px}.guide-footer a{color:#b7f3d7}@media(max-width:620px){.guide-toc ol{columns:1}.provider-grid{grid-template-columns:1fr}.guide-card{padding:19px}.guide-wrap{margin-top:42px}}
-</style></head><body><header class="site-header"><a class="brand" href="index.html"><span class="brand-mark"><i></i><i></i><i></i></span><span>browser<span class="brand-light">buddy</span></span></a><div class="header-actions"><a class="language-toggle" href="guide-en.html">English guide →</a><a class="nav-cta" href="index.html#download">下载应用 ↗</a></div></header>
+
+.guide-tabs{position:sticky;top:82px;z-index:15;display:flex;gap:7px;overflow-x:auto;white-space:nowrap;padding:10px 0 13px;margin:22px 0 30px;background:rgba(11,13,18,.94);backdrop-filter:blur(16px);border-bottom:1px solid #ffffff18;scrollbar-width:none}
+.guide-tabs::-webkit-scrollbar{display:none}
+.guide-tabs a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:38px;padding:0 13px;border:1px solid #ffffff1a;border-radius:999px;background:#141923;color:#aab5c1;font-size:12px;transition:.2s}
+.guide-tabs a:hover,.guide-tabs a[aria-current="location"]{color:#10231d;background:#b7f3d7;border-color:#b7f3d7}
+.guide-card{scroll-margin-top:150px}
+@media(max-width:620px){.guide-tabs{top:68px;margin:18px -1px 24px;padding:9px 0 12px}.guide-tabs a{min-height:<nav class="guide-tabs" aria-label="使用指南章节导航">
+<a href="#intro" aria-current="location">产品简介</a>
+<a href="#providers">模型服务</a>
+<a href="#start">安装启动</a>
+<a href="#task">任务编写</a>
+<a href="#files">文件处理</a>
+<a href="#browser">浏览器登录</a>
+<a href="#context">对话上下文</a>
+<a href="#privacy">隐私数据</a>
+<a href="#faq">常见问题</a>
+</nav>l#download">下载应用 ↗</a></div></header>
 <main class="guide-wrap"><div class="guide-top"><a href="index.html">← 返回 BrowserBuddy 首页</a><span class="section-kicker">USER GUIDE · V2.4.1</span></div><div class="section-kicker">MACOS DESKTOP APP</div><h1>BrowserBuddy 使用指南</h1><p class="guide-lead">不用编写代码，也不需要学习浏览器自动化。告诉 BrowserBuddy 你想完成什么，它会调用 AI 模型并操作真实浏览器，完成网页任务、整理结果与来源。</p><div class="guide-meta">适用：macOS · 版本：2.4.1 · 本地应用 · API Key 保存在本机</div>
 <div class="guide-toc"><h2>快速导航</h2><ol><li><a href="#intro">认识 BrowserBuddy</a></li><li><a href="#providers">选择 AI 模型提供商</a></li><li><a href="#start">安装与首次启动</a></li><li><a href="#task">如何描述任务</a></li><li><a href="#files">文件、图片与视频</a></li><li><a href="#browser">浏览器与登录</a></li><li><a href="#context">多轮对话与上下文</a></li><li><a href="#privacy">隐私与本地数据</a></li><li><a href="#faq">常见问题</a></li></ol></div>
 <section class="guide-card" id="intro"><h2>01 · 认识 BrowserBuddy</h2><p>BrowserBuddy 不只是聊天窗口，而是一个能够调用浏览器执行网页任务的桌面 Agent。你给出目标，它根据任务规划步骤、打开网页、点击、输入、翻页，并把结果整理给你。</p><h3>适合的任务</h3><ul><li>搜索网页、汇总资料并附上来源链接。</li><li>访问电商或内容平台，比较商品、价格、评论和信息。</li><li>在多个网页之间收集信息并整理成表格或摘要。</li><li>读取支持的文档、图片和视频内容，提取关键信息。</li></ul><div class="guide-callout">重要操作仍由你掌控：不要让 Agent 代替你输入密码、支付、签署协议或处理敏感确认。遇到登录、验证码或支付步骤时，请在浏览器中亲自完成。</div></section>
@@ -12,4 +28,20 @@
 <section class="guide-card" id="context"><h2>07 · 多轮对话与上下文</h2><p>同一对话可以继续追问，引用前文的结果或要求进一步整理。长对话会占用更多上下文，可能增加延迟和模型费用，也可能让早期条件变得不明显。</p><ul><li>简单追问可留在当前对话。</li><li>开始完全不同的任务时，建议新建对话。</li><li>长任务或资料很多时，适时总结关键条件，再开启新对话。</li><li>如果应用提示上下文接近上限，按提示新建对话或压缩上下文。</li></ul></section>
 <section class="guide-card" id="privacy"><h2>08 · 隐私与本地数据</h2><p>API Key 和本地数据的实际保存方式以应用当前版本的实现和隐私说明为准。使用第三方模型时，你发送给该服务的提示词、网页内容或附件可能会由对应服务商处理，请阅读其数据政策。</p><ul><li>不要在任务中提供不必要的个人敏感信息。</li><li>妥善保管 API Key，不要提交到 GitHub 或公开日志。</li><li>删除单条对话与彻底清理本地数据是不同操作；彻底清理前请确认是否需要保留下载文件或历史记录。</li><li>如果应用设置中提供“打开数据目录”或“清除本地数据”，请仔细阅读确认提示再操作。</li></ul></section>
 <section class="guide-card" id="faq"><h2>09 · 常见问题</h2><h3>任务没有打开浏览器？</h3><p>确认已配置可用的模型提供商/API Key，任务目标明确，并在需要时明确要求“使用浏览器执行”。</p><h3>图片或视频没有理解？</h3><p>确认已选择支持视觉输入的模型，并检查视觉相关设置。不同模型的多模态能力不同。</p><h3>为什么任务暂停？</h3><p>网站可能要求登录、验证码或人工确认。请在浏览器中完成相应步骤，再按应用提示继续。</p><h3>为什么任务失败或结果不完整？</h3><p>网站可能改变了页面结构、限制自动化或要求登录。缩小任务范围，给出更具体的筛选条件，并尝试分步骤执行。</p><h3>API Key 是否免费？</h3><p>DeepSeek、Gemini、Anthropic 和 OpenAI 的 API 由各自服务商提供，通常有独立的价格、额度和速率限制。请以服务商控制台为准。</p></section>
-<div class="guide-footer"><a href="index.html">← 返回首页</a><a href="guide-en.html">Read the English guide →</a><a href="https://github.com/MingXu-123/browserbuddy-website/releases">查看所有版本</a></div></main><footer class="site-footer"><span>© 2026 BrowserBuddy</span><span>BrowserBuddy 2.4.1 · 使用指南</span></footer></body></html>
+<div class="guide-footer"><a href="index.html">← 返回首页</a><a href="guide-en.html">Read the English guide →</a><a href="https://github.com/MingXu-123/browserbuddy-website/releases">查看所有版本</a></div></main><footer class="site-footer"><span>© 2026 BrowserBuddy</span><span>BrowserBuddy 2.4.1 · 使用指南</span></footer><script>
+(function () {
+  const links = Array.from(document.querySelectorAll(".guide-tabs a"));
+  const sections = links.map(function (link) { return document.querySelector(link.getAttribute("href")); }).filter(Boolean);
+  if (!("IntersectionObserver" in window)) return;
+  const observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      links.forEach(function (link) {
+        if (link.getAttribute("href") === "#" + entry.target.id) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    });
+  }, { rootMargin: "-140px 0px -65% 0px", threshold: 0 });
+  sections.forEach(function (section) { observer.observe(section); });
+})();
+</script></body></html>
