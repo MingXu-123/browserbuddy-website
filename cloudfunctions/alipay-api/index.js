@@ -752,8 +752,16 @@ function safeTokenEqual(expected, supplied) {
 function extractDocument(result) {
   const data = result && result.data;
 
-  if (Array.isArray(data)) return data[0] || null;
-  return data && typeof data === "object" ? data : null;
+  if (Array.isArray(data)) {
+    const document = data[0] || null;
+    return document && typeof document === "object" && Object.keys(document).length > 0
+      ? document
+      : null;
+  }
+
+  return data && typeof data === "object" && Object.keys(data).length > 0
+    ? data
+    : null;
 }
 
 async function handleDatabaseWriteHealth(res) {
