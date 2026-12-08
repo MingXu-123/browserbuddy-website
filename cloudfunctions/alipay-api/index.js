@@ -737,6 +737,137 @@ async function handleDatabaseHealth(res) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Temporary database write diagnostic                                 */
+/* ------------------------------------------------------------------ */
+
+function safeTokenEqual(expected, supplied) {
+  if (!expected || !supplied) return false;
+
+  const a = Buffer.from(expected, "utf8");
+  const b = Buffer.from(supplied, "utf8");
+
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+function extractDocument(result) {
+  const data = result && result.data;
+
+  if (Array.isArray(data)) return data[0] || null;
+  return data && typeof data === "object" ? data : null;
+}
+
+async function handleDatabaseWriteHealth(res) {
+  const steps = {
+    create: false,
+    read: false,
+    update: false,
+    reread: false,
+    delete: false,
+    delete_verified: false
+  };
+
+  const docId =
+    "bb_diag_" + Date.now() + "_" + crypto.randomBytes(8).toString("hex");
+  const docRef = getDatabase().collection(ORDERS).doc(docId);
+  const marker = crypto.randomBytes(16).toString("hex");
+  let created = false;
+  let removeAttempted = false;
+
+  try {
+    await docRef.set({
+      diagnostic: true,
+      status: "DIAGNOSTIC_CREATED",
+      marker: marker,
+      createdAt: new Date().toISOString()
+    });
+    created = true;
+    steps.create = true;
+
+    const firstRead = await docRef.get();
+    const firstDocument = extractDocument(firstRead);
+    steps.read = Boolean(
+      firstDocument &&
+      firstDocument.diagnostic === true &&
+      firstDocument.marker === marker
+    );
+
+    if (!steps.read) {
+      throw new Error("Database diagnostic read verification failed");
+    }
+
+    await docRef.update({
+      status: "DIAGNOSTIC_UPDATED",
+      marker: marker + "_updated",
+      updatedAt: new Date().toISOString()
+    });
+    steps.update = true;
+
+    const secondRead = await docRef.get();
+    const secondDocument = extractDocument(secondRead);
+    steps.reread = Boolean(
+      secondDocument &&
+      secondDocument.diagnostic === true &&
+      secondDocument.status === "DIAGNOSTIC_UPDATED" &&
+      secondDocument.marker === marker + "_updated"
+    );
+
+    if (!steps.reread) {
+      throw new Error("Database diagnostic update verification failed");
+    }
+
+    await docRef.remove();
+    removeAttempted = true;
+    steps.delete = true;
+
+    const afterDelete = await docRef.get();
+    steps.delete_verified = !extractDocument(afterDelete);
+
+    if (!steps.delete_verified) {
+      throw new Error("Database diagnostic delete verification failed");
+    }
+
+    sendJson(res, 200, {
+      ok: true,
+      collection: ORDERS,
+      message: "Temporary test document was created, read, updated, and deleted.",
+      steps: steps,
+      test_document_deleted: true
+    });
+  } catch (error) {
+    console.error(
+      "[browserbuddy-db-write-health]",
+      error && error.stack ? error.stack : error
+    );
+
+    if (created && !removeAttempted) {
+      try {
+        await docRef.remove();
+        removeAttempted = true;
+        steps.delete = true;
+
+        const afterCleanup = await docRef.get();
+        steps.delete_verified = !extractDocument(afterCleanup);
+      } catch (cleanupError) {
+        console.error(
+          "[browserbuddy-db-write-health-cleanup]",
+          cleanupError && cleanupError.stack
+            ? cleanupError.stack
+            : cleanupError
+        );
+      }
+    }
+
+    sendJson(res, 503, {
+      ok: false,
+      collection: ORDERS,
+      message: "Database write diagnostic did not complete successfully.",
+      steps: steps,
+      test_document_deleted: steps.delete_verified
+    });
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* HTTP routes                                                         */
 /* ------------------------------------------------------------------ */
 
@@ -762,6 +893,30 @@ async function handleRequest(req, res) {
     }
 
     send(res, 204, "", cors);
+    return;
+  }
+
+  // Temporary write test. It is disabled when real payments are enabled.
+  if (pathname === "/db-write-health" || pathname === "/api/alipay/db-write-health") {
+    if (method !== "POST") {
+      sendJson(res, 405, { error: "Method not allowed" });
+      return;
+    }
+
+    if (process.env.ALIPAY_PAYMENTS_ENABLED === "true") {
+      sendJson(res, 404, { error: "Not found" });
+      return;
+    }
+
+    const expectedToken = process.env.ALIPAY_DB_DIAGNOSTIC_TOKEN || "";
+    const suppliedToken = getHeader(req.headers, "x-db-diagnostic-token");
+
+    if (!safeTokenEqual(expectedToken, suppliedToken)) {
+      sendJson(res, 403, { error: "Forbidden" });
+      return;
+    }
+
+    await handleDatabaseWriteHealth(res);
     return;
   }
 
