@@ -25,10 +25,10 @@
 <section class="price-card" aria-label="BrowserBuddy 中国大陆版价格">
 <div class="price-label">BrowserBuddy 中国大陆版</div><div class="price-amount">¥1 <small>CNY</small></div>
 <div class="price-once">一次性买断 · 无订阅 · 无自动续费</div>
-<div class="status-note" id="checkoutStatus">支付宝支付与自动发货尚未开放</div>
-<p>计划通过支付宝完成一次性付款。支付入口正式开放前，请勿向任何个人账号转账，也不要向非官方页面提供支付信息。</p>
+<div class="status-note" id="checkoutStatus">支付宝收银台入口已开放</div>
+<p>通过支付宝官方收银台完成 ¥1 一次性付款。请勿向任何个人账号转账，也不要向非官方页面提供支付信息。</p>
 <form id="alipayCheckoutForm" method="post">
-<button class="button button-primary" id="alipayCheckoutButton" type="submit" disabled>支付宝支付暂未开放</button>
+<button class="button button-primary" id="alipayCheckoutButton" type="submit" disabled>支付宝支付 ¥1.00</button>
 </form>
 </section>
 <h2>购买后计划提供</h2>
@@ -40,7 +40,7 @@
 </ul>
 <h2>系统与服务说明</h2><p>BrowserBuddy 是 macOS 桌面应用。第三方 AI 模型或 API 服务由对应服务商提供，可能需要单独注册、配置密钥并支付费用。</p>
 <h2>联系支持</h2>
-<p>产品、安装和技术问题请联系 <a href="mailto:browserbuddysupport@gmail.com" style="color:var(--mint);text-decoration:underline">browserbuddysupport@gmail.com</a>。目前本页面仅展示计划价格，不收款、不创建订单，也不会发放下载授权。</p>
+<p>产品、安装和技术问题请联系 <a href="mailto:browserbuddysupport@gmail.com" style="color:var(--mint);text-decoration:underline">browserbuddysupport@gmail.com</a>。付款结果以支付宝服务端通知核验为准。请在支付宝官方收银台完成付款。</p>
 <nav class="pricing-links" aria-label="法律和支持链接"><a href="guide.html">使用指南</a><a href="terms.html">服务条款</a><a href="privacy.html">隐私政策</a><a href="refund.html">退款说明</a><a href="mailto:browserbuddysupport@gmail.com">联系支持</a></nav>
 </main>
 <script src="site-config.js"></script>
@@ -51,7 +51,7 @@
   const button = document.getElementById("alipayCheckoutButton");
   const status = document.getElementById("checkoutStatus");
   if (config.checkoutEnabled && config.apiBaseUrl) {
-    form.action = config.apiBaseUrl.replace(/\/+$/, "") + "/api/alipay/create";
+    form.action = config.apiBaseUrl.replace(/\/+$/, "") + "/alipay/create";
     button.disabled = false;
     button.textContent = "支付宝支付 ¥1.00";
     status.textContent = "支付宝收银台";
