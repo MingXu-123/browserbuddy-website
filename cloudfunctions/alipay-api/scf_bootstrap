@@ -2,6 +2,4 @@
 set -e
 
 cd /var/user
-export PORT=9000
-
-exec node index.js
+exec /var/lang/node24/bin/node index.js
