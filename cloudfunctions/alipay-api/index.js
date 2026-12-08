@@ -157,8 +157,9 @@ function newOrderNo() {
 
 async function getOrder(orderNo) {
   const result = await db.collection(ORDERS).doc(orderNo).get();
-  const rows = Array.isArray(result.data) ? result.data : [];
-  return rows[0] || null;
+  const data = result && result.data;
+  if (Array.isArray(data)) return data[0] || null;
+  return data && typeof data === "object" ? data : null;
 }
 
 async function createPayment(event, config) {
