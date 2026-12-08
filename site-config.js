@@ -1,10 +1,6 @@
-// BrowserBuddy website configuration.
-// Public browser-side settings only. Never place Paddle API keys or webhook secrets here.
-window.BROWSERBUDDY_DOWNLOAD_URL = '';
-
-window.BROWSERBUDDY_PADDLE = {
-  environment: 'production',
-  clientToken: 'live_8b656137e378f3baafaeee9c5d0', // Public browser-side token; safe to expose.
-  priceId: 'pri_01m97r57z7yb7tt0dwdyeqtqsa',
-  checkoutEnabled: true // Live one-time checkout enabled; monitor initial purchases.
+// BrowserBuddy China site configuration.
+// Only public frontend settings belong here. Never put Alipay private keys here.
+window.BROWSERBUDDY_ALIPAY = {
+  apiBaseUrl: "https://typical-halibut-d7fh9mvo4bcf84ee-1554125191.ap-shanghai.app.tcloudbase.com/api",
+  checkoutEnabled: true
 };
