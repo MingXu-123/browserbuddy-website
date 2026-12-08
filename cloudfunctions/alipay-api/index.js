@@ -195,7 +195,7 @@ function parsePrivateKey(value, isBase64Encoded) {
   // Accept a Base64-encoded DER PKCS#8 key (the common Alipay key-tool
   // output), a Base64-encoded PEM file, or a directly supplied PEM key.
   if (isBase64Encoded) {
-    const compact = raw.replace(/\\s+/g, "");
+    const compact = raw.replace(/\s+/g, "");
     if (!/^[A-Za-z0-9+/]+={0,2}$/.test(compact)) return null;
 
     const decoded = Buffer.from(compact, "base64");
@@ -217,14 +217,14 @@ function parsePrivateKey(value, isBase64Encoded) {
 
     try {
       return crypto.createPrivateKey(
-        decoded.toString("utf8").replace(/\\\\n/g, "\n").trim()
+        decoded.toString("utf8").replace(/\\n/g, "\n").trim()
       );
     } catch (_) {
       return null;
     }
   }
 
-  const pem = raw.replace(/\\\\n/g, "\n");
+  const pem = raw.replace(/\\n/g, "\n");
   try {
     return crypto.createPrivateKey(pem);
   } catch (_) {}
@@ -232,7 +232,7 @@ function parsePrivateKey(value, isBase64Encoded) {
   // Also tolerate a raw Base64 DER value in the non-B64 variable.
   try {
     return crypto.createPrivateKey({
-      key: Buffer.from(raw.replace(/\\s+/g, ""), "base64"),
+      key: Buffer.from(raw.replace(/\s+/g, ""), "base64"),
       format: "der",
       type: "pkcs8"
     });
