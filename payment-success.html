@@ -25,7 +25,7 @@
   <script>
     (async function () {
       const config = window.BROWSERBUDDY_ALIPAY || {};
-      const apiBaseUrl = String(config.apiBaseUrl || "").replace(/\\/+$/, "");
+      const apiBaseUrl = String(config.apiBaseUrl || "").replace(/\/+$/, "");
       const params = new URLSearchParams(location.search);
       const orderNo = params.get("out_trade_no") || "";
       const token = params.get("token") || "";
@@ -33,7 +33,7 @@
       const message = document.getElementById("message");
       const action = document.getElementById("action");
 
-      if (!apiBaseUrl || !/^BB\\d{13}[A-F0-9]{10}$/.test(orderNo) || !/^[a-f0-9]{64}$/i.test(token)) {
+      if (!apiBaseUrl || !/^BB\d{13}[A-F0-9]{10}$/.test(orderNo) || !/^[a-f0-9]{64}$/i.test(token)) {
         title.textContent = "订单信息不完整";
         message.textContent = "请从支付宝付款完成后的返回页面进入，或联系客户支持。";
         return;
