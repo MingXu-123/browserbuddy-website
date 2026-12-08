@@ -231,7 +231,7 @@ async function handleNotify(event, config) {
   if (!PAID_STATES.has(params.trade_status)) return text(200, "success");
 
   const orderNo = params.out_trade_no || "";
-  if (!/^BB\\d{13}[A-F0-9]{10}$/.test(orderNo)) return text(400, "failure");
+  if (!/^BB\d{13}[A-F0-9]{10}$/.test(orderNo)) return text(400, "failure");
   const order = await getOrder(orderNo);
   if (!order) return text(404, "failure");
   if (Number(params.total_amount).toFixed(2) !== order.amount || order.amount !== FIXED_AMOUNT) {
@@ -256,7 +256,7 @@ async function handleStatus(origin, config, query) {
   if (!cors["access-control-allow-origin"]) return json(403, { error: "Origin not allowed" });
   const orderNo = query.out_trade_no || "";
   const token = query.token || "";
-  if (!/^BB\\d{13}[A-F0-9]{10}$/.test(orderNo)) return json(400, { error: "Invalid order number" }, cors);
+  if (!/^BB\d{13}[A-F0-9]{10}$/.test(orderNo)) return json(400, { error: "Invalid order number" }, cors);
   const order = await getOrder(orderNo);
   if (!order || !tokenMatches(order.accessTokenHash, token)) return json(404, { error: "Order not found" }, cors);
   if (order.expiresAt < Date.now()) return json(410, { error: "Order expired" }, cors);
@@ -272,7 +272,7 @@ async function handleStatus(origin, config, query) {
 async function handleDownload(query) {
   const orderNo = query.out_trade_no || "";
   const token = query.token || "";
-  if (!/^BB\\d{13}[A-F0-9]{10}$/.test(orderNo)) return json(400, { error: "Invalid order number" });
+  if (!/^BB\d{13}[A-F0-9]{10}$/.test(orderNo)) return json(400, { error: "Invalid order number" });
   const order = await getOrder(orderNo);
   if (!order || !tokenMatches(order.accessTokenHash, token)) return json(404, { error: "Order not found" });
   if (order.status !== "PAID") return json(403, { error: "Payment not confirmed" });
