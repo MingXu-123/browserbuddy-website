@@ -1,0 +1,7 @@
+#!/bin/bash
+set -e
+
+cd /var/user
+export PORT=9000
+
+exec node index.js
