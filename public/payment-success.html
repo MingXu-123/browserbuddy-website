@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0b0d12">
+<title>确认 BrowserBuddy 订单</title><link rel="stylesheet" href="styles.css">
+<style>
+.pay-result{width:min(620px,calc(100% - 36px));margin:12vh auto;padding:34px;border:1px solid #ffffff20;border-radius:16px;background:#141923;text-align:center}
+.pay-result h1{font-size:clamp(28px,5vw,40px)}.pay-result p{color:#aab5c1;line-height:1.8}
+.pay-result .status{margin:22px 0;padding:14px;border:1px solid #ffffff20;border-radius:9px;color:#dce6ee}
+.pay-result a.download{display:inline-block;margin-top:14px;background:var(--mint);color:#10231d;padding:13px 20px;border-radius:8px;font-weight:700}
+</style>
+</head>
+<body>
+<main class="pay-result">
+  <div class="section-kicker">BROWSERBUDDY · 订单确认</div>
+  <h1 id="title">正在确认支付结果</h1>
+  <p id="message">请稍候。我们会通过支付宝服务器异步通知核对订单，不会仅凭浏览器跳转认定付款成功。</p>
+  <div class="status" id="status">正在查询订单……</div><div id="action"></div>
+  <p>如需帮助：<a href="mailto:browserbuddysupport@gmail.com">browserbuddysupport@gmail.com</a></p>
+</main>
+<script src="site-config.js"></script>
+<script>
+(async function () {
+  const config = window.BROWSERBUDDY_ALIPAY || {};
+  const title = document.getElementById("title");
+  const message = document.getElementById("message");
+  const status = document.getElementById("status");
+  const action = document.getElementById("action");
+  const params = new URLSearchParams(location.search);
+  const orderNo = params.get("out_trade_no") || "";
+  const token = params.get("token") || "";
+  if (!config.apiBaseUrl || !orderNo || !token) {
+    title.textContent = "暂时无法查询订单";
+    message.textContent = "缺少订单信息或支付服务尚未配置。如你已完成付款，请通过邮件联系支持并附上支付宝订单凭证。";
+    status.textContent = "订单查询服务未配置";
+    return;
+  }
+  const url = config.apiBaseUrl.replace(/\/+$/, "") + "/api/alipay/status?out_trade_no=" + encodeURIComponent(orderNo) + "&token=" + encodeURIComponent(token);
+  for (let attempt = 0; attempt < 30; attempt++) {
+    try {
+      const response = await fetch(url, { cache: "no-store" });
+      const result = await response.json();
+      if (response.ok && result.status === "PAID") {
+        title.textContent = "支付已确认";
+        message.textContent = "支付宝已确认收到款项。你可以继续获取 BrowserBuddy 安装包。";
+        status.textContent = "订单已支付 · ¥" + result.amount;
+        if (result.download_url) {
+          const link = document.createElement("a");
+          link.href = result.download_url;
+          link.className = "download";
+          link.textContent = "下载 BrowserBuddy 2.4.1";
+          action.appendChild(link);
+        } else {
+          status.textContent += " · 下载服务正在配置";
+        }
+        return;
+      }
+      status.textContent = "尚未收到支付宝服务器确认，正在重试……";
+    } catch (error) {
+      status.textContent = "暂时无法连接订单服务，正在重试……";
+    }
+    await new Promise(resolve => setTimeout(resolve, 2000));
+  }
+  title.textContent = "订单仍在确认中";
+  message.textContent = "请稍后刷新本页。如果支付宝已扣款但订单仍未更新，请联系支持并提供订单号：" + orderNo;
+  status.textContent = "未收到已验签的支付成功通知";
+})();
+</script>
+</body></html>

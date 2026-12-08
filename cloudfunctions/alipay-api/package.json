@@ -1,0 +1,13 @@
+{
+  "name": "browserbuddy-alipay-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CloudBase Alipay checkout and fulfillment API for BrowserBuddy China",
+  "main": "index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@cloudbase/node-sdk": "4.2.1"
+  }
+}
