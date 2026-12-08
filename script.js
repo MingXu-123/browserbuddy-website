@@ -23,7 +23,7 @@ document.querySelectorAll(".download-trigger,#mainDownloadButton").forEach(a=>{
     }
     const form=document.createElement("form");
     form.method="POST";
-    form.action=alipayConfig.apiBaseUrl.replace(/\\/+$/,"")+"/alipay/create";
+    form.action=alipayConfig.apiBaseUrl.replace(/\/+$/,"")+"/alipay/create";
     form.style.display="none";
     document.body.appendChild(form);
     form.submit();
