@@ -188,20 +188,64 @@ function readRequestBody(req, maxBytes) {
 /* Alipay configuration                                                */
 /* ------------------------------------------------------------------ */
 
-function privateKeyPem() {
-  if (process.env.ALIPAY_APP_PRIVATE_KEY_B64) {
-    return Buffer.from(
-      process.env.ALIPAY_APP_PRIVATE_KEY_B64,
-      "base64"
-    )
-      .toString("utf8")
-      .replace(/\\n/g, "\n")
-      .trim();
+function parsePrivateKey(value, isBase64Encoded) {
+  const raw = String(value || "").trim();
+  if (!raw) return null;
+
+  // Accept a Base64-encoded DER PKCS#8 key (the common Alipay key-tool
+  // output), a Base64-encoded PEM file, or a directly supplied PEM key.
+  if (isBase64Encoded) {
+    const compact = raw.replace(/\\s+/g, "");
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(compact)) return null;
+
+    const decoded = Buffer.from(compact, "base64");
+    try {
+      return crypto.createPrivateKey({
+        key: decoded,
+        format: "der",
+        type: "pkcs8"
+      });
+    } catch (_) {}
+
+    try {
+      return crypto.createPrivateKey({
+        key: decoded,
+        format: "der",
+        type: "pkcs1"
+      });
+    } catch (_) {}
+
+    try {
+      return crypto.createPrivateKey(
+        decoded.toString("utf8").replace(/\\\\n/g, "\n").trim()
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
-  return String(process.env.ALIPAY_APP_PRIVATE_KEY || "")
-    .replace(/\\n/g, "\n")
-    .trim();
+  const pem = raw.replace(/\\\\n/g, "\n");
+  try {
+    return crypto.createPrivateKey(pem);
+  } catch (_) {}
+
+  // Also tolerate a raw Base64 DER value in the non-B64 variable.
+  try {
+    return crypto.createPrivateKey({
+      key: Buffer.from(raw.replace(/\\s+/g, ""), "base64"),
+      format: "der",
+      type: "pkcs8"
+    });
+  } catch (_) {
+    return null;
+  }
+}
+
+function privateKeyObject() {
+  if (process.env.ALIPAY_APP_PRIVATE_KEY_B64) {
+    return parsePrivateKey(process.env.ALIPAY_APP_PRIVATE_KEY_B64, true);
+  }
+  return parsePrivateKey(process.env.ALIPAY_APP_PRIVATE_KEY || "", false);
 }
 
 function publicKeyPem() {
@@ -227,7 +271,7 @@ function publicKeyPem() {
 function getConfig() {
   return {
     appId: process.env.ALIPAY_APP_ID || "",
-    privateKey: privateKeyPem(),
+    privateKey: privateKeyObject(),
     publicKey: publicKeyPem(),
     notifyUrl: process.env.ALIPAY_NOTIFY_URL || "",
     returnPage: process.env.ALIPAY_RETURN_PAGE || "",
@@ -432,7 +476,7 @@ async function handleCreatePayment(req, res, config, origin, cors) {
 
   if (
     !config.appId ||
-    !config.privateKey.includes("BEGIN") ||
+    !config.privateKey ||
     !config.notifyUrl.startsWith("https://") ||
     !config.returnPage.startsWith("https://") ||
     !config.siteOrigin.startsWith("https://") ||
